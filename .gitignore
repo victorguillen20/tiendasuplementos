@@ -10,3 +10,6 @@ next-env.d.ts
 .atl/
 .playwright-mcp/
 .shots/
+.open-next/
+.wrangler/
+cloudflare-env.d.ts
