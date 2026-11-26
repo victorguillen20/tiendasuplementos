@@ -1,0 +1,28 @@
+{
+  "title": "NÚCLEO — Tienda de suplementos",
+  "brief": "Tienda online de suplementos con demo completa: catálogo, flujo de compra con tarjeta y envío, y diferenciación por 3D impactante. Tres direcciones de mundo visual para elegir antes de implementar.",
+  "feature": "odd/tasks/supplement-store-demo.md",
+  "artboards": [
+    {
+      "file": "01-lab-void.html",
+      "title": "A · Laboratorio oscuro",
+      "tradeoff": "Máximo impacto y autoridad técnica: envase renderizado en 3D real por software, etiqueta mapeada sobre el cilindro, datos monospace. Riesgo: puede sentirse frío y poco cercano para compra impulsiva.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-label-brutalist.html",
+      "title": "B · Brutalismo de etiqueta",
+      "tradeoff": "Personalidad fuerte y comparación instantánea: tipografía gigante, cubos 3D con CSS preserve-3d y catálogo en filas alineadas. Riesgo: agresivo, se aleja de lo premium y satura en pantallas chicas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-molecular-glass.html",
+      "title": "C · Molécula de vidrio",
+      "tradeoff": "Elegancia y confianza: molécula 3D con profundidad real, paneles de vidrio y serif editorial. Riesgo: menos urgencia de compra; el 3D impresiona pero no empuja a decidir.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

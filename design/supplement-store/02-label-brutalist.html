@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NÚCLEO — Dirección B · Brutalismo de etiqueta</title>
+<style>
+  :root{
+    --bone:#f4f1ea; --bone-2:#e9e4d9; --ink:#14110e; --ink-soft:#3a332c;
+    --line:#14110e; --orange:#ff4a1c; --green:#17352b;
+    --ease:cubic-bezier(.16,.84,.24,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bone);color:var(--ink)}
+  body{font:400 16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 40px}
+  .rule{border-top:2px solid var(--line)}
+
+  header{position:sticky;top:0;z-index:50;background:var(--bone);border-bottom:2px solid var(--line)}
+  .top{display:flex;align-items:stretch;height:64px}
+  .top .brand{display:flex;align-items:center;padding:0 24px 0 0;font-weight:800;letter-spacing:-.03em;font-size:20px;text-transform:uppercase;border-right:2px solid var(--line)}
+  .top nav{display:flex;align-items:center;gap:0;margin-left:0;flex:1}
+  .top nav a{display:flex;align-items:center;height:100%;padding:0 22px;border-right:2px solid var(--line);font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
+  .top nav a:hover{background:var(--ink);color:var(--bone)}
+  .top .right{margin-left:auto;display:flex;align-items:stretch}
+  .top .demo{display:flex;align-items:center;padding:0 18px;border-left:2px solid var(--line);font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:var(--orange);color:var(--ink)}
+  .top .cart{display:flex;align-items:center;gap:10px;padding:0 22px;border-left:2px solid var(--line);background:var(--ink);color:var(--bone);font:700 12px/1 inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border-top:0;border-right:0;border-bottom:0}
+  .top .cart .n{background:var(--orange);color:var(--ink);padding:3px 8px;font-size:11px}
+
+  /* ---------------- hero ---------------- */
+  .hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:0;border-bottom:2px solid var(--line)}
+  .hero .copy{padding:56px 40px 40px 0;border-right:2px solid var(--line);display:flex;flex-direction:column}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 26px}
+  .kicker b{background:var(--ink);color:var(--bone);padding:4px 8px;letter-spacing:.14em}
+  h1{margin:0;font-size:clamp(44px,6.1vw,94px);line-height:.86;letter-spacing:-.055em;font-weight:800;text-transform:uppercase;overflow-wrap:break-word}
+  h1 .out{-webkit-text-stroke:2px var(--ink);color:transparent}
+  h1 .blk{background:var(--orange);color:var(--ink);padding:0 .07em;display:inline-block;transform:rotate(-1.4deg)}
+  .lede{margin:34px 0 0;max-width:38ch;font-size:17px;line-height:1.6;color:var(--ink-soft)}
+  .cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+  .btn{border:2px solid var(--line);background:var(--ink);color:var(--bone);padding:16px 26px;font:700 13px/1 inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:transform .16s var(--ease)}
+  .btn:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--orange)}
+  .btn.alt{background:transparent;color:var(--ink)}
+  .btn.alt:hover{box-shadow:6px 6px 0 var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--line);margin-top:auto;padding-top:0}
+  .stats div{padding:18px 0 4px;border-right:2px solid var(--line)}
+  .stats div:last-child{border-right:0}
+  .stats b{display:block;font:800 34px/1 ui-monospace,monospace;letter-spacing:-.03em}
+  .stats span{display:block;margin-top:8px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* ---------------- 3D stage (CSS preserve-3d) ---------------- */
+  .stage{position:relative;display:grid;place-items:center;overflow:hidden;
+    background:
+      linear-gradient(to right,rgba(20,17,14,.09) 1px,transparent 1px) 0 0/56px 56px,
+      linear-gradient(to bottom,rgba(20,17,14,.09) 1px,transparent 1px) 0 0/56px 56px,
+      var(--bone-2);
+    min-height:620px;cursor:grab;perspective:1200px;perspective-origin:52% 46%}
+  .stage:active{cursor:grabbing}
+  .scene{position:relative;width:300px;height:300px;transform-style:preserve-3d;transition:transform .12s linear;will-change:transform}
+  .box{position:absolute;transform-style:preserve-3d;left:50%;top:50%}
+  .face{position:absolute;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-align:center}
+  .face.front{border-width:2px}
+  .fA{background:var(--ink);color:var(--bone);font-weight:800;letter-spacing:-.02em;font-size:26px}
+  .fB{background:var(--orange);color:var(--ink)}
+  .fC{background:var(--green);color:var(--bone)}
+  .stage .badge{position:absolute;left:20px;top:20px;background:var(--bone);border:2px solid var(--line);padding:7px 11px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+  .stage .badge b{background:var(--orange);color:var(--ink);padding:2px 6px;margin-right:7px}
+  .stage .foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;border-top:2px solid var(--line);background:var(--bone);padding:9px 16px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+
+  /* ---------------- shelf: aligned rows ---------------- */
+  section.shelf{padding:56px 0 120px}
+  .shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-bottom:16px}
+  h2{margin:0;font-size:clamp(30px,3.4vw,48px);letter-spacing:-.04em;font-weight:800;text-transform:uppercase}
+  .shelf-head span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:520px}
+  caption{text-align:left;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);padding:0 0 10px}
+  th{text-align:left;font:600 10.5px/1 inherit;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);padding:0 12px 10px 0;border-bottom:2px solid var(--line)}
+  td{padding:16px 12px 16px 0;border-bottom:1px solid rgba(20,17,14,.22);vertical-align:middle}
+  td.name{font-weight:700;font-size:17px;letter-spacing:-.015em}
+  td.name small{display:block;font-weight:400;font-size:12px;letter-spacing:0;color:var(--ink-soft);margin-top:3px}
+  td.num{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .chip{display:inline-block;border:1.5px solid var(--line);padding:3px 8px;font-size:10px;letter-spacing:.12em}
+  .chip.hot{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+  .chip.new{background:var(--green);border-color:var(--green);color:var(--bone)}
+  .rowadd{border:2px solid var(--line);background:transparent;padding:9px 16px;min-height:44px;font:700 11px/1 inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+  .rowadd:hover{background:var(--ink);color:var(--bone)}
+  tbody tr:hover{background:rgba(20,17,14,.04)}
+
+  .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:16px;
+    background:var(--ink);color:var(--bone);padding:0 24px;height:0;overflow:hidden;transition:height .3s var(--ease)}
+  .cartbar.on{height:62px}
+  .cartbar .info{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  .cartbar .info b{color:var(--orange)}
+  .cartbar .go{margin-left:auto;background:var(--orange);color:var(--ink);border:0;padding:12px 22px;min-height:44px;font:700 12px/1 inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  @media (max-width:1000px){
+    .wrap{padding:0 20px}
+    .hero{grid-template-columns:1fr}
+    .hero .copy{border-right:0;padding:34px 0 26px}
+    .stage{order:-1;min-height:420px}
+    .scene{transform:scale(.72)}
+    .top nav{display:none}
+    th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}
+    table{min-width:0}
+    .cartbar{height:0 !important;padding:0 14px}
+    .cartbar.on{height:58px !important}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="#" style="text-decoration:none;color:inherit">Núcleo</a>
+      <nav aria-label="Principal">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#">Objetivos</a>
+        <a href="#">Análisis</a>
+        <a href="#">Envíos</a>
+      </nav>
+      <div class="right">
+        <span class="demo">Demo</span>
+        <button class="cart" type="button" id="openCart">Carrito <span class="n mono" id="cartCount">0</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="copy">
+        <p class="kicker"><b>01</b> Dosis declaradas · lote analizado</p>
+        <h1 id="heroTitle">Suplementos<br><span class="out">sin</span> <span class="blk">cuentos</span></h1>
+        <p class="lede">
+          Mirá la etiqueta. Después mirá el análisis. Si no coinciden, no lo vendemos.
+          Seis productos, todos con gramaje y certificado a la vista.
+        </p>
+        <div class="cta">
+          <button class="btn" type="button" data-jump>Ver catálogo</button>
+          <button class="btn alt" type="button" id="spinBtn">Rotar el envase</button>
+        </div>
+        <div class="stats">
+          <div><b class="mono">06</b><span>Productos</span></div>
+          <div><b class="mono">100%</b><span>Lotes</span></div>
+          <div><b class="mono">24h</b><span>Envío nacional</span></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage" tabindex="0" role="img" aria-label="Tres envases NÚCLEO apilados en 3D. Arrastrá o usá las flechas para rotarlos.">
+        <span class="badge"><b>3D</b> Arrastrá para rotar</span>
+        <div class="scene" id="scene" aria-hidden="true"></div>
+        <div class="foot mono"><span>Lote NC-2411-B</span><span>Creatina · 300 g</span></div>
+      </div>
+    </section>
+
+    <section class="shelf" id="catalogo" aria-labelledby="shelfTitle">
+      <div class="shelf-head rule" style="border-top:0;border-bottom:2px solid var(--line)">
+        <h2 id="shelfTitle">Catálogo completo</h2>
+        <span>6 productos · precios en COP</span>
+      </div>
+
+      <div class="tablewrap">
+      <table>
+        <caption>Comparación directa: nombre, formato, objetivo, precio</caption>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Formato</th>
+            <th scope="col">Objetivo</th>
+            <th scope="col">Etiqueta</th>
+            <th scope="col">Precio</th>
+            <th scope="col"><span class="sr">Acción</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name">Creatina Monohidratada<small>Monohidrato micronizado, sin sabor</small></td>
+            <td class="num">300 g · 60 serv.</td>
+            <td class="tag">Fuerza</td>
+            <td><span class="chip hot">Más vendido</span></td>
+            <td class="num">$89.900</td>
+            <td><button class="rowadd" type="button" data-name="Creatina Monohidratada" data-price="89900">Agregar</button></td>
+          </tr>
+          <tr>
+            <td class="name">Proteína Whey Isolatada<small>Isolado de suero, 27 g proteína</small></td>
+            <td class="num">2 lb · 30 serv.</td>
+            <td class="tag">Recuperación</td>
+            <td><span class="chip">—</span></td>
+            <td class="num">$189.900</td>
+            <td><button class="rowadd" type="button" data-name="Proteína Whey Isolatada" data-price="189900">Agregar</button></td>
+          </tr>
+          <tr>
+            <td class="name">Pre-Entreno Volt<small>320 mg cafeína, 6 g citrulina</small></td>
+            <td class="num">30 serv.</td>
+            <td class="tag">Energía</td>
+            <td><span class="chip new">Nuevo</span></td>
+            <td class="num">$119.900</td>
+            <td><button class="rowadd" type="button" data-name="Pre-Entreno Volt" data-price="119900">Agregar</button></td>
+          </tr>
+          <tr>
+            <td class="name">Omega 3 Ultra<small>EPA/DHA 1.100 mg por cápsula</small></td>
+            <td class="num">90 cáps.</td>
+            <td class="tag">Salud base</td>
+            <td><span class="chip">—</span></td>
+            <td class="num">$74.900</td>
+            <td><button class="rowadd" type="button" data-name="Omega 3 Ultra" data-price="74900">Agregar</button></td>
+          </tr>
+          <tr>
+            <td class="name">Magnesio Bisglicinato<small>Alta absorción, sin efecto laxante</small></td>
+            <td class="num">120 cáps.</td>
+            <td class="tag">Descanso</td>
+            <td><span class="chip">—</span></td>
+            <td class="num">$69.900</td>
+            <td><button class="rowadd" type="button" data-name="Magnesio Bisglicinato" data-price="69900">Agregar</button></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cartbar" id="cartbar" role="region" aria-label="Resumen del carrito">
+  <p class="info"><b class="mono" id="cartItems">0</b> productos · total <b class="mono" id="cartTotal">$0</b></p>
+  <button class="go" type="button" id="checkoutBtn">Ir al checkout</button>
+</div>
+<p class="sr" role="status" aria-live="polite" id="live"></p>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var scene = document.getElementById('scene');
+  var stage = document.getElementById('stage');
+  var rx = -18, ry = -28, rxT = -18, ryT = -28, dragging = false, lx = 0, ly = 0;
+
+  /* Build three stacked 3D boxes (real CSS preserve-3d cubes, no images). */
+  var MODELS = [
+    { w: 200, h: 200, d: 200, y: 88,  front: 'fA', labelTop: 'NÚCLEO', labelSide: 'CREATINA 300 G' },
+    { w: 144, h: 144, d: 144, y: -34, front: 'fB', labelTop: 'WHEY',   labelSide: 'ISOLATE 2 LB' },
+    { w: 96,  h: 96,  d: 96,  y: -122, front: 'fC', labelTop: 'VOLT',   labelSide: 'PRE-ENTRENO' }
+  ];
+
+  MODELS.forEach(function(m, idx){
+    var box = document.createElement('div');
+    box.className = 'box';
+    box.style.width = m.w + 'px';
+    box.style.height = m.h + 'px';
+    box.style.marginLeft = (-m.w / 2) + 'px';
+    box.style.marginTop = (-m.h / 2) + 'px';
+    box.style.transform = 'translateY(' + m.y + 'px)';
+
+    var faces = [
+      { cls: 'front', t: 'translateZ(' + (m.d/2) + 'px)', text: m.labelSide, extra: m.front },
+      { cls: 'back',  t: 'rotateY(180deg) translateZ(' + (m.d/2) + 'px)', text: 'NÚCLEO' },
+      { cls: 'right', t: 'rotateY(90deg) translateZ(' + (m.w/2) + 'px)', text: m.labelSide, extra: m.front },
+      { cls: 'left',  t: 'rotateY(-90deg) translateZ(' + (m.w/2) + 'px)', text: m.labelTop },
+      { cls: 'top',   t: 'rotateX(90deg) translateZ(' + (m.h/2) + 'px)', text: m.labelTop, extra: m.front, isTop: true },
+      { cls: 'bottom',t: 'rotateX(-90deg) translateZ(' + (m.h/2) + 'px)', text: '' }
+    ];
+
+    faces.forEach(function(f){
+      var el = document.createElement('div');
+      el.className = 'face ' + f.cls + (f.extra ? ' ' + f.extra : '');
+      el.textContent = f.text;
+      el.style.transform = f.t;
+      if (f.extra){
+        el.style.fontSize = Math.max(9, Math.round(m.w / 11)) + 'px';
+        el.style.letterSpacing = '.1em';
+      }
+
+      if (f.cls === 'front' || f.cls === 'back' || f.cls === 'left' || f.cls === 'right'){
+        el.style.width = (f.cls === 'front' || f.cls === 'back') ? m.w + 'px' : m.d + 'px';
+        el.style.height = m.h + 'px';
+        if (f.cls === 'left' || f.cls === 'right'){
+          el.style.left = (m.w - m.d) / 2 + 'px';
+        }
+      } else {
+        el.style.width = m.w + 'px';
+        el.style.height = m.d + 'px';
+        el.style.left = '0px';
+        el.style.top = (m.h - m.d) / 2 + 'px';
+      }
+
+      /* subtle per-face shading so the volume reads */
+      if (f.cls === 'right') el.style.filter = 'brightness(.82)';
+      if (f.cls === 'left') el.style.filter = 'brightness(.66)';
+      if (f.cls === 'bottom') el.style.background = '#0c0a08';
+      if (f.isTop) el.style.filter = 'brightness(1.16)';
+
+      box.appendChild(el);
+    });
+
+    box.style.transform += ' translateZ(' + (idx * 2) + 'px)';
+    scene.appendChild(box);
+  });
+
+  function apply(){
+    scene.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+  }
+  apply();
+
+  stage.addEventListener('pointerdown', function(e){
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  stage.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    ryT += (e.clientX - lx) * 0.32;
+    rxT = Math.max(-64, Math.min(34, rxT - (e.clientY - ly) * 0.26));
+    lx = e.clientX; ly = e.clientY;
+  });
+  function up(){ dragging = false; }
+  stage.addEventListener('pointerup', up);
+  stage.addEventListener('pointercancel', up);
+
+  stage.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft'){ ryT -= 14; e.preventDefault(); }
+    if (e.key === 'ArrowRight'){ ryT += 14; e.preventDefault(); }
+    if (e.key === 'ArrowUp'){ rxT = Math.min(34, rxT + 8); e.preventDefault(); }
+    if (e.key === 'ArrowDown'){ rxT = Math.max(-64, rxT - 8); e.preventDefault(); }
+  });
+
+  var spinUntil = 0;
+  document.getElementById('spinBtn').addEventListener('click', function(){
+    spinUntil = performance.now() + 2400;
+  });
+
+  function loop(t){
+    if (t < spinUntil) ryT += 1.5;
+    else if (!dragging && !reduce.matches) ryT += 0.055;
+    rx += (rxT - rx) * 0.10;
+    ry += (ryT - ry) * 0.10;
+    apply();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ---------------- cart ---------------- */
+  var count = 0, total = 0;
+  var cartCount = document.getElementById('cartCount');
+  var cartItems = document.getElementById('cartItems');
+  var cartTotal = document.getElementById('cartTotal');
+  var cartbar = document.getElementById('cartbar');
+  var live = document.getElementById('live');
+  function money(n){ return '$' + n.toLocaleString('es-CO'); }
+
+  Array.prototype.slice.call(document.querySelectorAll('.rowadd')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      count += 1;
+      total += parseInt(btn.getAttribute('data-price'), 10) || 0;
+      cartCount.textContent = String(count);
+      cartItems.textContent = String(count);
+      cartTotal.textContent = money(total);
+      cartbar.classList.add('on');
+      live.textContent = btn.getAttribute('data-name') + ' agregado. Total ' + money(total) + '.';
+    });
+  });
+
+  document.getElementById('checkoutBtn').addEventListener('click', function(){
+    live.textContent = 'Demo: el checkout se implementa sobre el mundo visual elegido.';
+  });
+
+  document.querySelector('[data-jump]').addEventListener('click', function(){
+    document.getElementById('catalogo').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NÚCLEO — Dirección A · Laboratorio oscuro</title>
+<style>
+  :root{
+    --bg:#060708; --surface:#0c0f11; --surface-2:#111619;
+    --line:#1d2429; --line-hot:#2c3a36;
+    --ink:#eef2f4; --muted:#a4b0b6; --dim:#8a969d;
+    --acid:#7ec8ff; --cyan:#57e6ff;
+    --r:14px;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{
+    font:400 16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 620px at 76% 6%, rgba(87,230,255,.09), transparent 62%),
+      radial-gradient(760px 520px at 12% 96%, rgba(126,200,255,.08), transparent 64%),
+      var(--bg);
+  }
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--acid);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 48px}
+  .mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+
+  /* ---------- nav ---------- */
+  header.top{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40;background:rgba(6,7,8,.82);backdrop-filter:blur(14px)}
+  .top .wrap{display:flex;align-items:center;gap:34px;height:66px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.22em;font-size:13px;padding:13px 0;min-height:44px}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--acid);box-shadow:0 0 16px var(--acid)}
+  nav.main{display:flex;gap:26px;font-size:13px;color:var(--muted);letter-spacing:.04em}
+  nav.main a:hover{color:var(--ink)}
+  .top .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .pill{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acid);border:1px solid var(--line-hot);padding:6px 11px;border-radius:999px}
+  .cartbtn{display:flex;align-items:center;gap:9px;background:var(--ink);color:#07090a;border:0;border-radius:999px;padding:10px 16px;font:600 13px/1 inherit;cursor:pointer}
+  .cartbtn .n{background:#07090a;color:var(--acid);border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font:600 11px/1 ui-monospace,monospace}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:40px;align-items:center;min-height:calc(100vh - 66px);max-height:940px;padding:52px 0 40px}
+  .eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);margin:0 0 26px}
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--acid)}
+  h1{margin:0;font-size:clamp(46px,5.4vw,84px);line-height:.95;letter-spacing:-.045em;font-weight:600}
+  h1 em{font-style:normal;color:var(--acid)}
+  .lede{margin:26px 0 0;max-width:46ch;color:var(--muted);font-size:17px}
+  .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;margin:34px 0 0;overflow:hidden}
+  .specs div{background:var(--bg);padding:15px 16px}
+  .specs b{display:block;font:600 20px/1.2 ui-monospace,monospace;color:var(--ink)}
+  .specs span{display:block;margin-top:5px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+  .actions{display:flex;align-items:center;gap:16px;margin:32px 0 0;flex-wrap:wrap}
+  .primary{background:var(--acid);color:#07090a;border:0;border-radius:999px;padding:15px 26px;font:600 14px/1 inherit;cursor:pointer;transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+  .primary:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(126,200,255,.24)}
+  .ghost{background:transparent;color:var(--ink);border:1px solid var(--line-hot);border-radius:999px;padding:15px 24px;font:500 14px/1 inherit;cursor:pointer}
+  .ghost:hover{border-color:var(--dim)}
+  .note{font-size:12px;color:var(--dim);margin:20px 0 0}
+
+  /* ---------- stage 3D ---------- */
+  .stage{position:relative;aspect-ratio:1/1.06;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:
+    radial-gradient(70% 62% at 50% 34%, rgba(87,230,255,.10), transparent 70%),
+    linear-gradient(180deg,#0a0d0f,#070909 72%)}
+  .stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+  .stage canvas:active{cursor:grabbing}
+  .stage .grid{position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(to right,rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(78% 78% at 50% 42%,#000 30%,transparent 100%)}
+  .stage .tag{position:absolute;top:16px;left:16px;display:flex;gap:8px;align-items:center;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .stage .tag i{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+  .stage .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+  .stage .readout{position:absolute;right:16px;bottom:14px;font-size:10.5px;color:var(--dim);letter-spacing:.08em;text-align:right;line-height:1.7}
+
+  /* ---------- shelf ---------- */
+  section.shelf{padding:64px 0 130px;border-top:1px solid var(--line);margin-top:44px}
+  .shelf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+  h2{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:600}
+  .shelf-head p{margin:8px 0 0;color:var(--muted);font-size:14px}
+  .filters{display:flex;gap:8px}
+  .filters button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 14px;font:500 12px/1 inherit;cursor:pointer;letter-spacing:.04em}
+  .filters button[aria-pressed="true"]{border-color:var(--acid);color:var(--acid);background:rgba(126,200,255,.08)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;transition:border-color .2s var(--ease),transform .2s var(--ease)}
+  .card:hover{border-color:var(--line-hot);transform:translateY(-3px)}
+  .card .visual{height:132px;border-radius:9px;background:
+    radial-gradient(60% 70% at 50% 30%, rgba(87,230,255,.14), transparent 70%),
+    repeating-linear-gradient(135deg,#0e1316 0 8px,#0b0f11 8px 16px);
+    display:grid;place-items:center;border:1px solid var(--line);position:relative;overflow:hidden}
+  .card .visual .tub{width:56px;height:96px;border-radius:7px 7px 10px 10px;background:linear-gradient(100deg,#111719 0%,#233036 42%,#0d1214 100%);box-shadow:inset -6px 0 14px rgba(0,0,0,.6),0 12px 22px rgba(0,0,0,.45);position:relative}
+  .card .visual .tub::before{content:"";position:absolute;inset:12px 6px 34px;border-radius:3px;background:
+    linear-gradient(160deg,rgba(126,200,255,.92),rgba(126,200,255,.18));opacity:.85}
+  .card .visual .tub::after{content:"";position:absolute;left:-1px;right:-1px;top:-9px;height:11px;border-radius:4px 4px 2px 2px;background:linear-gradient(100deg,#1d2a30,#2f4249)}
+  .card h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .card .meta{font-size:12px;color:var(--dim);letter-spacing:.05em}
+  .card .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto}
+  .price{font:600 17px/1 ui-monospace,monospace}
+  .price small{color:var(--dim);font-size:11px;font-weight:400}
+  .add{background:transparent;border:1px solid var(--line-hot);color:var(--ink);border-radius:9px;padding:10px 14px;font:600 12px/1 inherit;cursor:pointer;letter-spacing:.05em}
+  .add:hover{background:var(--acid);border-color:var(--acid);color:#07090a}
+
+  /* ---------- cart bar ---------- */
+  .cartbar{position:fixed;left:50%;transform:translate(-50%,140%);bottom:22px;z-index:60;display:flex;align-items:center;gap:18px;
+    background:rgba(12,15,17,.94);border:1px solid var(--line-hot);border-radius:999px;padding:11px 13px 11px 22px;backdrop-filter:blur(16px);
+    box-shadow:0 22px 60px rgba(0,0,0,.6);transition:transform .38s var(--ease)}
+  .cartbar.on{transform:translate(-50%,0)}
+  .cartbar .info{font-size:12.5px;color:var(--muted);letter-spacing:.03em}
+  .cartbar .info b{color:var(--ink);font-family:ui-monospace,monospace}
+  .cartbar button{background:var(--acid);color:#07090a;border:0;border-radius:999px;padding:11px 20px;font:600 13px/1 inherit;cursor:pointer}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  @media (max-width:1000px){
+    .wrap{padding:0 22px}
+    .hero{grid-template-columns:1fr;min-height:0;padding:34px 0 20px;gap:30px}
+    .stage{aspect-ratio:1/.9;order:-1}
+    .specs{grid-template-columns:1fr 1fr}
+    .cards{grid-template-columns:1fr}
+    nav.main{display:none}
+    .shelf-head{flex-direction:column;align-items:flex-start;gap:14px}
+    .filters{flex-wrap:wrap}
+    .cartbar{left:12px;right:12px;transform:translateY(150%);max-width:none;justify-content:space-between;gap:10px;padding:10px 10px 10px 16px}
+    .cartbar.on{transform:translateY(0)}
+    .cartbar .info{font-size:11.5px}
+    .cartbar button{padding:10px 14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><span class="dot"></span>NÚCLEO</a>
+    <nav class="main" aria-label="Principal">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#">Objetivos</a>
+      <a href="#">Trazabilidad</a>
+      <a href="#">Envíos</a>
+    </nav>
+    <div class="right">
+      <span class="pill">Demo</span>
+      <button class="cartbtn" type="button" id="openCart">
+        Carrito <span class="n" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div>
+        <p class="eyebrow">Fórmulas con dosis declaradas</p>
+        <h1 id="heroTitle">Lo que tomás,<br><em>medido</em> al gramo.</h1>
+        <p class="lede">
+          Cada lote entra al laboratorio, se analiza y se publica su certificado.
+          Sin blends propietarios, sin dosis escondidas: la etiqueta y el análisis dicen lo mismo.
+        </p>
+
+        <div class="specs">
+          <div><b>0</b><span>Rellenos</span></div>
+          <div><b>100%</b><span>Lote analizado</span></div>
+          <div><b>24 h</b><span>Certificado</span></div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="button" data-jump>Ver el catálogo</button>
+          <button class="ghost" type="button" id="spinBtn">Girar · 360°</button>
+        </div>
+        <p class="note">Contenido de demostración. Precios y certificados son ilustrativos.</p>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="grid" aria-hidden="true"></div>
+        <span class="tag"><i aria-hidden="true"></i> Lote NC-2411-B</span>
+        <canvas id="tub" role="img" tabindex="0"
+          aria-label="Envase de creatina NÚCLEO girando en 3D. Usá las flechas izquierda y derecha para rotarlo."></canvas>
+        <div class="readout mono" aria-hidden="true">
+          <div>CREATINA MONOHIDRATADA</div>
+          <div>300 g · 60 servicios</div>
+        </div>
+        <p class="hint">Arrastrá para rotar</p>
+      </div>
+    </section>
+
+    <section class="shelf" id="catalogo" aria-labelledby="shelfTitle">
+      <div class="shelf-head">
+        <div>
+          <h2 id="shelfTitle">Catálogo</h2>
+          <p>6 productos · stock real por lote</p>
+        </div>
+        <div class="filters" role="group" aria-label="Filtrar por objetivo">
+          <button type="button" aria-pressed="true">Todos</button>
+          <button type="button" aria-pressed="false">Fuerza</button>
+          <button type="button" aria-pressed="false">Recuperación</button>
+          <button type="button" aria-pressed="false">Salud base</button>
+        </div>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <div class="visual" aria-hidden="true"><div class="tub"></div></div>
+          <h3>Creatina Monohidratada</h3>
+          <p class="meta">300 g · 60 servicios · sin sabor</p>
+          <div class="row">
+            <span class="price">$89.900 <small>COP</small></span>
+            <button class="add" type="button" data-name="Creatina Monohidratada" data-price="89900">Agregar</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="visual" aria-hidden="true"><div class="tub"></div></div>
+          <h3>Proteína Whey Isolatada</h3>
+          <p class="meta">2 lb · 30 servicios · vainilla</p>
+          <div class="row">
+            <span class="price">$189.900 <small>COP</small></span>
+            <button class="add" type="button" data-name="Proteína Whey Isolatada" data-price="189900">Agregar</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="visual" aria-hidden="true"><div class="tub"></div></div>
+          <h3>Pre-Entreno Volt</h3>
+          <p class="meta">30 servicios · 320 mg cafeína</p>
+          <div class="row">
+            <span class="price">$119.900 <small>COP</small></span>
+            <button class="add" type="button" data-name="Pre-Entreno Volt" data-price="119900">Agregar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cartbar" id="cartbar" role="region" aria-label="Resumen del carrito">
+  <p class="info"><b id="cartItems">0</b> productos · total <b id="cartTotal">$0</b></p>
+  <button type="button" id="checkoutBtn">Ir al checkout</button>
+</div>
+<p class="sr" role="status" aria-live="polite" id="live"></p>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- 3D tub renderer (software lathe, no WebGL) ---------------- */
+  var cv = document.getElementById('tub');
+  var ctx = cv.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var W = 0, H = 0, DPR = 1;
+  var yaw = 0, yawTarget = 0, tilt = 0.18, dragging = false, lastX = 0, lastY = 0;
+  var spinning = false, spinStart = 0;
+
+  /* profile: [y, radius] top -> bottom (a lathe silhouette) */
+  var PROFILE = [
+    [ 0.86, 0.94],
+    [ 0.86, 1.07],
+    [ 0.62, 1.07],
+    [ 0.62, 1.00],
+    [ 0.30, 1.00],
+    [-0.55, 1.00],
+    [-0.98, 0.99]
+  ];
+  var BAND_TOP = 0.30, BAND_BOTTOM = -0.98;
+
+  /* --- wrapped label texture --- */
+  var label = document.createElement('canvas');
+  label.width = 1024; label.height = 512;
+  (function(){
+    var c = label.getContext('2d');
+    c.fillStyle = '#0b1012'; c.fillRect(0, 0, 1024, 512);
+    var g = c.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#101a1c'); g.addColorStop(.55, '#0a0f11'); g.addColorStop(1, '#0e1618');
+    c.fillStyle = g; c.fillRect(0, 0, 1024, 512);
+
+    c.fillStyle = '#7ec8ff'; c.fillRect(0, 0, 1024, 9);
+    c.fillRect(0, 496, 1024, 16);
+
+    c.textAlign = 'center';
+    c.fillStyle = '#eef2f4';
+    c.font = '600 74px ui-sans-serif, system-ui, -apple-system, sans-serif';
+    c.fillText('NÚCLEO', 512, 128);
+
+    c.fillStyle = '#57e6ff';
+    c.font = '600 21px ui-monospace, Menlo, monospace';
+    c.fillText('L A B O R A T O R I O   D E   F Ó R M U L A S', 512, 168);
+
+    c.fillStyle = '#eef2f4';
+    c.font = '600 52px ui-sans-serif, system-ui, -apple-system, sans-serif';
+    c.fillText('CREATINA', 512, 262);
+    c.fillText('MONOHIDRATADA', 512, 316);
+
+    c.strokeStyle = 'rgba(238,242,244,.18)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(150, 352); c.lineTo(874, 352); c.stroke();
+
+    c.fillStyle = '#8d9aa1';
+    c.font = '400 30px ui-monospace, Menlo, monospace';
+    c.fillText('300 g   ·   60 SERVICIOS   ·   SIN SABOR', 512, 400);
+
+    c.textAlign = 'left';
+    c.fillStyle = '#5d6a70';
+    c.font = '400 24px ui-monospace, Menlo, monospace';
+    c.fillText('LOTE NC-2411-B', 150, 462);
+    c.textAlign = 'right';
+    c.fillText('PUREZA 99.8%', 874, 462);
+  })();
+
+  function resize(){
+    var r = cv.getBoundingClientRect();
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    draw();
+  }
+
+  function project(x, y, z, camZ, focal, cx, cy){
+    var s = focal / (camZ - z);
+    return { x: cx + x * s, y: cy - y * s, s: s };
+  }
+
+  /* the cylinder runs 0..2*PI; keep the texture coordinate inside [0,1] */
+  function wrapAngle(a){
+    return a > Math.PI ? a - Math.PI * 2 : a;
+  }
+
+  function draw(){
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+
+    var cx = W * 0.5, cy = H * 0.55;
+    var focal = Math.min(W, H) * 1.5;
+    var camZ = 5.6;
+
+    var cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    var cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+
+    /* light in view space: key from upper-left front, rim from the right */
+    var Lx = -0.42, Ly = 0.62, Lz = 0.66;
+    var Ln = Math.sqrt(Lx*Lx + Ly*Ly + Lz*Lz);
+    Lx /= Ln; Ly /= Ln; Lz /= Ln;
+    var Rx = 0.82, Rz = 0.4;
+
+    var SEG = 132;
+    var quads = [];
+
+    function rotY(p){
+      /* rotate about Y (yaw), then about X (tilt), then scale to world units */
+      var x = p.x * cosY - p.z * sinY;
+      var z = p.x * sinY + p.z * cosY;
+      var y = p.y;
+      var y2 = y * cosT - z * sinT;
+      var z2 = y * sinT + z * cosT;
+      return { x: x, y: y2, z: z2 };
+    }
+
+    for (var i = 0; i < PROFILE.length - 1; i++){
+      var yTop = PROFILE[i][0], rTop = PROFILE[i][1];
+      var yBot = PROFILE[i+1][0], rBot = PROFILE[i+1][1];
+      var isBand = (yTop <= BAND_TOP + 1e-6) && (yBot >= BAND_BOTTOM - 1e-6);
+
+      for (var s = 0; s < SEG; s++){
+        var a0 = (s / SEG) * Math.PI * 2;
+        var a1 = ((s + 1) / SEG) * Math.PI * 2;
+        var mid = (a0 + a1) * 0.5;
+
+        var p00 = rotY({ x: Math.sin(a0) * rTop, y: yTop, z: Math.cos(a0) * rTop });
+        var p10 = rotY({ x: Math.sin(a1) * rTop, y: yTop, z: Math.cos(a1) * rTop });
+        var p01 = rotY({ x: Math.sin(a0) * rBot, y: yBot, z: Math.cos(a0) * rBot });
+        var p11 = rotY({ x: Math.sin(a1) * rBot, y: yBot, z: Math.cos(a1) * rBot });
+
+        var zm = (p00.z + p10.z + p01.z + p11.z) * 0.25;
+        /* normal after yaw: surface normal of a lathe is (sin, 0, cos) rotated */
+        var nx = Math.sin(mid) * cosY - Math.cos(mid) * sinY;
+        var nz = Math.sin(mid) * sinY + Math.cos(mid) * cosY;
+        var ny = 0;
+
+        quads.push({
+          z: zm,
+          a: project(p00.x, p00.y, p00.z, camZ, focal, cx, cy),
+          b: project(p10.x, p10.y, p10.z, camZ, focal, cx, cy),
+          c: project(p11.x, p11.y, p11.z, camZ, focal, cx, cy),
+          d: project(p01.x, p01.y, p01.z, camZ, focal, cx, cy),
+          nx: nx, ny: ny, nz: nz,
+          band: isBand,
+          u0: 0.5 + wrapAngle(a0) / (Math.PI * 2),
+          u1: 0.5 + wrapAngle(a1) / (Math.PI * 2),
+          v0: isBand ? (BAND_TOP - yTop) / (BAND_TOP - BAND_BOTTOM) : 0,
+          v1: isBand ? (BAND_TOP - yBot) / (BAND_TOP - BAND_BOTTOM) : 1,
+          facingOut: (nz > 0.02)
+        });
+      }
+    }
+
+    quads.sort(function(p, q){ return p.z - q.z; });
+
+    for (var k = 0; k < quads.length; k++){
+      var q = quads[k];
+      var lam = Math.max(0, q.nx * Lx + q.ny * Ly + q.nz * Lz);
+      var rim = Math.max(0, q.nx * Rx + q.nz * Rz) * 0.5;
+      var front = q.facingOut;
+
+      /* specular: half-vector approximation with view dir (0,0,1) */
+      var hx = Lx, hy = Ly, hz = Lz + 1;
+      var hn = Math.sqrt(hx*hx + hy*hy + hz*hz) || 1;
+      var spec = Math.pow(Math.max(0, (q.nx * hx + q.ny * hy + q.nz * hz) / hn), 26);
+
+      var base;
+      if (q.band){
+        base = 20 + lam * 62 + rim * 22;
+        ctx.fillStyle = 'rgb(' + Math.round(base * .92) + ',' + Math.round(base * 1.12) + ',' + Math.round(base * 1.18) + ')';
+      } else {
+        base = 24 + lam * 66 + rim * 26;
+        ctx.fillStyle = 'rgb(' + Math.round(base * .95) + ',' + Math.round(base * 1.2) + ',' + Math.round(base * 1.3) + ')';
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(q.a.x, q.a.y);
+      ctx.lineTo(q.b.x, q.b.y);
+      ctx.lineTo(q.c.x, q.c.y);
+      ctx.lineTo(q.d.x, q.d.y);
+      ctx.closePath();
+      ctx.fill();
+
+      if (q.band && front){
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(q.a.x, q.a.y);
+        ctx.lineTo(q.b.x, q.b.y);
+        ctx.lineTo(q.c.x, q.c.y);
+        ctx.lineTo(q.d.x, q.d.y);
+        ctx.closePath();
+        ctx.clip();
+
+        /* map the unit texture square onto this strip with an affine transform;
+           u decreases with the angle, so the two top corners swap on that side */
+        var uA = Math.min(q.u0, q.u1), uB = Math.max(q.u0, q.u1);
+        var flip = q.u1 < q.u0;
+        var tl = flip ? q.b : q.a;
+        var tr = flip ? q.a : q.b;
+        var bl = flip ? q.c : q.d;
+        var sw = (uB - uA) * label.width;
+        var sy = q.v0 * label.height;
+        var sh = (q.v1 - q.v0) * label.height;
+
+        ctx.transform(tr.x - tl.x, tr.y - tl.y, bl.x - tl.x, bl.y - tl.y, tl.x, tl.y);
+        ctx.globalAlpha = 0.72 + lam * 0.28;
+        try {
+          /* destination is the unit square: the transform maps it onto the strip */
+          ctx.drawImage(label, uA * label.width, sy, sw, sh, 0, 0, 1, 1);
+        } catch (err) { /* transient zero-width slice */ }
+        ctx.restore();
+      }
+
+      if (front && spec > 0.04){
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = 'rgba(126,200,255,' + (spec * 0.22).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(q.a.x, q.a.y);
+        ctx.lineTo(q.b.x, q.b.y);
+        ctx.lineTo(q.c.x, q.c.y);
+        ctx.lineTo(q.d.x, q.d.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /* lid top: an ellipse cap with a specular sheen */
+    var lidY = 0.86, lidR = 1.07;
+    var top = rotY({ x: 0, y: lidY, z: 0 });
+    var edge = rotY({ x: lidR, y: lidY, z: 0 });
+    var capR = Math.abs(project(edge.x, edge.y, edge.z, camZ, focal, cx, cy).x - project(top.x, top.y, top.z, camZ, focal, cx, cy).x);
+    var cap = project(top.x, top.y, top.z, camZ, focal, cx, cy);
+    var squash = Math.max(0.07, Math.abs(Math.sin(tilt)));
+
+    var lg = ctx.createLinearGradient(cap.x - capR, cap.y - capR * squash, cap.x + capR, cap.y + capR * squash);
+    lg.addColorStop(0, '#2b3b41');
+    lg.addColorStop(.45, '#162023');
+    lg.addColorStop(1, '#0b1113');
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.ellipse(cap.x, cap.y, capR, capR * squash, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(126,200,255,.24)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(cap.x, cap.y, capR * 0.82, capR * 0.82 * squash, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(126,200,255,.92)';
+    ctx.beginPath();
+    ctx.ellipse(cap.x, cap.y, capR * 0.09, Math.max(1, capR * 0.09 * squash), 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* floor shadow */
+    var floorY = -1.0;
+    var fb = rotY({ x: 0, y: floorY, z: 0 });
+    var fe = rotY({ x: 1.25, y: floorY, z: 0 });
+    var fp = project(fb.x, fb.y, fb.z, camZ, focal, cx, cy);
+    var fpR = Math.abs(project(fe.x, fe.y, fe.z, camZ, focal, cx, cy).x - fp.x);
+    var sh = ctx.createRadialGradient(fp.x, fp.y, 0, fp.x, fp.y, Math.max(1, fpR));
+    sh.addColorStop(0, 'rgba(0,0,0,.62)');
+    sh.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sh;
+    ctx.beginPath();
+    ctx.ellipse(fp.x, fp.y, fpR, fpR * 0.26, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /* ---------------- animation loop ---------------- */
+  var raf = 0, idle = 0;
+  function loop(t){
+    if (!raf) return;
+    if (spinning){
+      var p = (t - spinStart) / 2600;
+      if (p >= 1){ spinning = false; yawTarget = yawTarget; }
+      else { yaw += 0.045; }
+    } else if (!dragging && !reduce.matches){
+      yaw += 0.0038;
+    }
+    yaw += (yawTarget - yaw) * 0.06;
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function start(){
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  function stop(){
+    if (raf){ cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  /* ---------------- pointer + keyboard ---------------- */
+  cv.addEventListener('pointerdown', function(e){
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    stop();
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    yawTarget += dx * 0.011;
+    yaw += dx * 0.011;
+    tilt = Math.max(-0.34, Math.min(0.62, tilt + dy * 0.004));
+    draw();
+  });
+  function endDrag(){
+    if (!dragging) return;
+    dragging = false;
+    start();
+  }
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
+  cv.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft'){ yawTarget -= 0.24; yaw -= 0.24; draw(); e.preventDefault(); }
+    if (e.key === 'ArrowRight'){ yawTarget += 0.24; yaw += 0.24; draw(); e.preventDefault(); }
+  });
+
+  document.getElementById('spinBtn').addEventListener('click', function(){
+    spinStart = performance.now();
+    spinning = true;
+    start();
+  });
+
+  /* ---------------- filters ---------------- */
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
+  filterBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      filterBtns.forEach(function(o){ o.setAttribute('aria-pressed', String(o === b)); });
+    });
+  });
+
+  /* ---------------- cart ---------------- */
+  var count = 0, total = 0;
+  var cartCount = document.getElementById('cartCount');
+  var cartItems = document.getElementById('cartItems');
+  var cartTotal = document.getElementById('cartTotal');
+  var cartbar = document.getElementById('cartbar');
+  var live = document.getElementById('live');
+
+  function money(n){
+    return '$' + n.toLocaleString('es-CO');
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll('.add')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      count += 1;
+      total += parseInt(btn.getAttribute('data-price'), 10) || 0;
+      cartCount.textContent = String(count);
+      cartItems.textContent = String(count);
+      cartTotal.textContent = money(total);
+      cartbar.classList.add('on');
+      live.textContent = btn.getAttribute('data-name') + ' agregado. ' + count + ' productos en el carrito, total ' + money(total) + '.';
+    });
+  });
+
+  document.getElementById('checkoutBtn').addEventListener('click', function(){
+    live.textContent = 'Demo: el checkout real se implementa sobre el mundo visual que elijas.';
+  });
+
+  document.querySelector('[data-jump]').addEventListener('click', function(){
+    document.getElementById('catalogo').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
+  });
+
+  /* ---------------- boot ---------------- */
+  if (window.ResizeObserver){
+    new ResizeObserver(resize).observe(cv.parentElement);
+  } else {
+    window.addEventListener('resize', resize);
+  }
+  resize();
+  start();
+  reduce.addEventListener && reduce.addEventListener('change', function(){ if (reduce.matches) stop(); else start(); });
+})();
+</script>
+</body>
+</html>

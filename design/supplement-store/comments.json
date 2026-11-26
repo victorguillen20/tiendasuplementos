@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "c9gn0cew",
+      "file": "01-lab-void.html",
+      "selector": "body > main > div",
+      "excerpt": "FÓRMULAS CON DOSIS DECLARADAS Lo que tomás, medido al gramo. Cada lote entra al laboratorio, se analiza y se publica su certificado. Sin blends propietarios, sin dosis escondidas: la etiqueta y el análisis dicen lo mismo. 0 RELLENOS 100% LOTE ANALIZADO 24 h CERTIFICADO Ver el catálogo Girar · 360° C",
+      "comment": "el color verde fosforecente cambialo por un celeste cielo que transmite más confianza",
+      "createdAt": "2026-11-26T04:06:27.515Z",
+      "status": "resolved",
+      "sentAt": "2026-11-26T04:06:27.566Z",
+      "resolvedAt": "2026-11-26T04:10:33.753Z",
+      "resolution": "Verde fosforescente reemplazado por celeste cielo #7ec8ff en todo el artboard: token --acid, botón primario, titular, focos, filtros activos, carrito, etiqueta 3D del envase y sus reflejos."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-lab-void.html",
+  "handoffs": {
+    "01-lab-void.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-11-26T03:39:13.631Z",
+      "startedAt": "2026-11-26T03:40:27.501Z",
+      "implementedAt": "2026-11-26T04:08:54.384Z",
+      "feature": "odd/tasks/supplement-store-demo.md",
+      "previewUrl": "http://127.0.0.1:3100/"
+    }
+  }
+}

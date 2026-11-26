@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NÚCLEO — Dirección C · Molécula de vidrio</title>
+<style>
+  :root{
+    --paper:#f7f4ee; --paper-2:#efe9df; --sand:#e3dacb;
+    --green:#2f4034; --sage:#66795d; --clay:#b0653c;
+    --ink:#1d211e; --muted:#6f776f;
+    --glass:rgba(255,255,255,.55);
+    --ease:cubic-bezier(.22,.8,.24,1);
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink)}
+  body{
+    font:400 16px/1.62 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 620px at 82% 8%, rgba(102,121,93,.16), transparent 66%),
+      radial-gradient(700px 540px at 8% 88%, rgba(176,101,60,.12), transparent 68%),
+      var(--paper);
+  }
+  :focus-visible{outline:2px solid var(--clay);outline-offset:3px;border-radius:3px}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 48px}
+  .mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+  .serif{font-family:var(--serif)}
+
+  header{position:sticky;top:0;z-index:40;background:rgba(247,244,238,.78);backdrop-filter:blur(18px);border-bottom:1px solid rgba(29,33,30,.09)}
+  .top{display:flex;align-items:center;gap:40px;height:74px}
+  .brand{font-family:var(--serif);font-size:21px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:inherit;display:flex;align-items:center;min-height:44px;padding:10px 0}
+  nav.main{display:flex;gap:30px;font-size:13.5px;color:var(--muted);letter-spacing:.02em}
+  nav.main a{text-decoration:none;color:inherit;position:relative;display:inline-flex;align-items:center;min-height:44px}
+  nav.main a:hover{color:var(--ink)}
+  nav.main a::after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:1px;background:var(--clay);transition:right .3s var(--ease)}
+  nav.main a:hover::after{right:0}
+  .top .right{margin-left:auto;display:flex;align-items:center;gap:18px}
+  .tagdemo{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage);border:1px solid rgba(102,121,93,.4);border-radius:999px;padding:5px 12px}
+  .cartbtn{display:flex;align-items:center;gap:9px;background:var(--green);color:#f6f3ec;border:0;border-radius:999px;padding:11px 18px;min-height:44px;font:500 13px/1 inherit;cursor:pointer;transition:transform .2s var(--ease)}
+  .cartbtn:hover{transform:translateY(-1px)}
+  .cartbtn .n{background:rgba(255,255,255,.16);border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font:600 11px/1 ui-monospace,monospace}
+
+  /* ---------------- hero ---------------- */
+  .hero{position:relative;padding:80px 0 56px;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1fr);gap:24px;align-items:center;min-height:calc(100vh - 74px)}
+  .eyebrow{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--sage);margin:0 0 28px}
+  h1{font-family:var(--serif);margin:0;font-weight:400;font-size:clamp(44px,5.1vw,78px);line-height:1.03;letter-spacing:-.022em}
+  h1 i{font-style:italic;color:var(--green)}
+  .lede{margin:26px 0 0;max-width:42ch;color:var(--muted);font-size:17px;line-height:1.7}
+  .actions{display:flex;align-items:center;gap:18px;margin-top:36px;flex-wrap:wrap}
+  .primary{background:var(--green);color:#f6f3ec;border:0;border-radius:999px;padding:16px 28px;font:500 14px/1 inherit;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+  .primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(47,64,52,.22)}
+  .textbtn{background:transparent;border:0;border-bottom:1px solid rgba(29,33,30,.28);padding:12px 0;min-height:44px;font:500 14px/1 inherit;color:var(--ink);cursor:pointer}
+  .textbtn:hover{border-color:var(--clay);color:var(--clay)}
+  .microcopy{display:flex;gap:26px;margin:38px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+  .microcopy li{display:flex;align-items:center;gap:8px}
+  .microcopy li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--clay)}
+
+  /* ---------------- molecular stage ---------------- */
+  .stage{position:relative;aspect-ratio:1/.96;border-radius:32px;overflow:hidden;
+    background:linear-gradient(160deg, rgba(255,255,255,.7), rgba(227,218,203,.35) 58%, rgba(255,255,255,.5));
+    border:1px solid rgba(255,255,255,.9);
+    box-shadow:0 40px 90px -50px rgba(47,64,52,.55), inset 0 1px 0 rgba(255,255,255,.9)}
+  .stage canvas{display:block;width:100%;height:100%}
+  .stage .glass{position:absolute;left:18px;top:18px;padding:14px 16px;border-radius:16px;
+    background:var(--glass);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);
+    box-shadow:0 12px 30px -18px rgba(47,64,52,.4)}
+  .stage .glass .k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--sage);margin:0 0 6px}
+  .stage .glass b{font-family:var(--serif);font-size:19px;font-weight:400;display:block}
+  .stage .glass small{display:block;margin-top:4px;font-size:11.5px;color:var(--muted)}
+  .stage .glass.right{left:auto;right:18px;top:auto;bottom:18px;text-align:right}
+  .stage .caption{position:absolute;left:18px;bottom:18px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------------- selection ---------------- */
+  section.pick{padding:64px 0 40px;border-top:1px solid rgba(29,33,30,.1)}
+  .pick-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:30px}
+  h2{font-family:var(--serif);margin:0;font-weight:400;font-size:clamp(28px,3vw,42px);letter-spacing:-.02em}
+  .pick-head p{margin:10px 0 0;color:var(--muted);font-size:14px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .filters button{background:rgba(255,255,255,.6);border:1px solid rgba(29,33,30,.14);color:var(--muted);border-radius:999px;padding:9px 15px;font:500 12.5px/1 inherit;cursor:pointer;transition:all .2s var(--ease)}
+  .filters button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#f6f3ec}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .item{display:flex;flex-direction:column;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:22px;
+    box-shadow:0 24px 60px -46px rgba(47,64,52,.55);transition:transform .28s var(--ease),box-shadow .28s var(--ease)}
+  .item:hover{transform:translateY(-4px);box-shadow:0 34px 70px -44px rgba(47,64,52,.5)}
+  .item .ph{height:120px;border-radius:14px;display:grid;place-items:center;position:relative;
+    background:radial-gradient(70% 70% at 50% 34%, rgba(102,121,93,.22), transparent 72%),
+      linear-gradient(150deg,#f2ece1,#e6dfd2)}
+  .item .ph .bead{width:58px;height:74px;border-radius:50% 50% 46% 46%/38% 38% 62% 62%;
+    background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(102,121,93,.85) 58%,rgba(47,64,52,.95));
+    box-shadow:inset -8px -10px 18px rgba(47,64,52,.45), 0 16px 26px -14px rgba(47,64,52,.6)}
+  .item h3{margin:18px 0 0;font-family:var(--serif);font-weight:400;font-size:19px;letter-spacing:-.01em}
+  .item .dose{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+  .item .bottom{margin-top:20px;padding-top:16px;border-top:1px solid rgba(29,33,30,.1);display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .item .amount{font:500 16px/1 ui-monospace,monospace}
+  .item .amount small{display:block;font-size:10px;letter-spacing:.14em;color:var(--muted);margin-top:5px;text-transform:uppercase}
+  .add{background:transparent;border:1px solid rgba(29,33,30,.24);border-radius:999px;padding:11px 18px;min-height:44px;font:500 12.5px/1 inherit;cursor:pointer;transition:all .2s var(--ease)}
+  .add:hover{background:var(--green);border-color:var(--green);color:#f6f3ec}
+
+  /* ---------------- checkout teaser ---------------- */
+  section.flow{padding:56px 0 120px}
+  .flowcard{border-radius:26px;padding:34px 36px;background:rgba(47,64,52,.94);color:#eef1ea;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:34px;align-items:center}
+  .flowcard h2{color:#f4f1ea;font-size:30px}
+  .flowcard p{margin:12px 0 0;color:rgba(238,241,234,.66);font-size:14px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .step{padding:16px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+  .step .n{font-size:10.5px;letter-spacing:.16em;color:rgba(238,241,234,.5)}
+  .step b{display:block;margin-top:8px;font-size:13.5px;font-weight:500}
+  .step small{display:block;margin-top:6px;font-size:11.5px;color:rgba(238,241,234,.55);line-height:1.5}
+  .step.active{background:rgba(176,101,60,.9);border-color:rgba(176,101,60,.9)}
+  .step.active .n,.step.active small{color:rgba(255,255,255,.72)}
+
+  .cartbar{position:fixed;left:50%;bottom:22px;transform:translate(-50%,150%);z-index:60;display:flex;align-items:center;gap:20px;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.95);border-radius:999px;
+    padding:12px 14px 12px 24px;box-shadow:0 26px 60px -30px rgba(47,64,52,.5);transition:transform .4s var(--ease)}
+  .cartbar.on{transform:translate(-50%,0)}
+  .cartbar .info{font-size:13px;color:var(--muted)}
+  .cartbar .info b{color:var(--ink);font-family:ui-monospace,monospace}
+  .cartbar button{background:var(--green);color:#f6f3ec;border:0;border-radius:999px;padding:12px 22px;font:500 13px/1 inherit;cursor:pointer}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  @media (max-width:1000px){
+    .wrap{padding:0 22px}
+    .hero{grid-template-columns:1fr;min-height:0;padding:34px 0 20px}
+    .stage{order:-1;aspect-ratio:1/.78}
+    nav.main{display:none}
+    .grid3{grid-template-columns:1fr}
+    .flowcard{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .microcopy{flex-wrap:wrap;gap:14px}
+    .stage .glass{padding:10px 12px;border-radius:12px}
+    .stage .glass .k{font-size:9px;margin-bottom:4px}
+    .stage .glass b{font-size:15px}
+    .stage .glass small{font-size:10.5px;margin-top:2px}
+    .stage .glass.right{right:12px;bottom:12px}
+    .stage .caption{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="#">Núcleo</a>
+      <nav class="main" aria-label="Principal">
+        <a href="#seleccion">Productos</a>
+        <a href="#">Fórmulas</a>
+        <a href="#">Análisis</a>
+        <a href="#">Envíos</a>
+      </nav>
+      <div class="right">
+        <span class="tagdemo">Demo</span>
+        <button class="cartbtn" type="button" id="openCart">Carrito <span class="n mono" id="cartCount">0</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div>
+        <p class="eyebrow">Suplementación con criterio</p>
+        <h1 id="heroTitle">Fórmulas simples,<br><i>trazables</i> de punta a punta.</h1>
+        <p class="lede">
+          Seis productos. Dosis declaradas, análisis por lote y envío nacional en 24 horas.
+          Sin listas interminables de ingredientes que no vas a necesitar.
+        </p>
+        <div class="actions">
+          <button class="primary" type="button" data-jump>Ver los seis productos</button>
+          <button class="textbtn" type="button" id="spinBtn">Explorar la molécula</button>
+        </div>
+        <ul class="microcopy">
+          <li>Envío gratis desde $150.000</li>
+          <li>Pago con tarjeta</li>
+          <li>Devolución 30 días</li>
+        </ul>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="molecule" role="img" tabindex="0"
+          aria-label="Estructura molecular girando en 3D. Usá las flechas izquierda y derecha para rotarla."></canvas>
+        <div class="glass">
+          <p class="k">Molécula activa</p>
+          <b class="serif">Creatina</b>
+          <small>Monohidrato · 5 g por servicio</small>
+        </div>
+        <div class="glass right">
+          <p class="k">Pureza declarada</p>
+          <b class="serif mono">99.8%</b>
+        </div>
+        <p class="caption">Arrastrá para rotar</p>
+      </div>
+    </section>
+
+    <section class="pick" id="seleccion" aria-labelledby="pickTitle">
+      <div class="pick-head">
+        <div>
+          <h2 id="pickTitle">Elegí sin ruido</h2>
+          <p>Tres categorías, seis productos, un criterio: la dosis está en la etiqueta.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Filtrar por objetivo">
+          <button type="button" aria-pressed="true">Todos</button>
+          <button type="button" aria-pressed="false">Fuerza</button>
+          <button type="button" aria-pressed="false">Recuperación</button>
+          <button type="button" aria-pressed="false">Salud base</button>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <article class="item">
+          <div class="ph" aria-hidden="true"><div class="bead"></div></div>
+          <h3>Creatina Monohidratada</h3>
+          <p class="dose">300 g · 60 servicios · sin sabor</p>
+          <div class="bottom">
+            <span class="amount">$89.900<small>COP</small></span>
+            <button class="add" type="button" data-name="Creatina Monohidratada" data-price="89900">Agregar</button>
+          </div>
+        </article>
+
+        <article class="item">
+          <div class="ph" aria-hidden="true"><div class="bead"></div></div>
+          <h3>Proteína Whey Isolatada</h3>
+          <p class="dose">2 lb · 30 servicios · vainilla</p>
+          <div class="bottom">
+            <span class="amount">$189.900<small>COP</small></span>
+            <button class="add" type="button" data-name="Proteína Whey Isolatada" data-price="189900">Agregar</button>
+          </div>
+        </article>
+
+        <article class="item">
+          <div class="ph" aria-hidden="true"><div class="bead"></div></div>
+          <h3>Pre-Entreno Volt</h3>
+          <p class="dose">30 servicios · 320 mg cafeína</p>
+          <div class="bottom">
+            <span class="amount">$119.900<small>COP</small></span>
+            <button class="add" type="button" data-name="Pre-Entreno Volt" data-price="119900">Agregar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="flow" aria-labelledby="flowTitle">
+      <div class="flowcard">
+        <div>
+          <h2 id="flowTitle" class="serif">Compra en cuatro pasos</h2>
+          <p>Datos personales, dirección de envío, tarjeta y confirmación. Cada paso se puede revisar antes de pagar.</p>
+        </div>
+        <div class="steps">
+          <div class="step active"><span class="n mono">01</span><b>Datos</b><small>Nombre, correo y teléfono</small></div>
+          <div class="step"><span class="n mono">02</span><b>Envío</b><small>Dirección y transportadora</small></div>
+          <div class="step"><span class="n mono">03</span><b>Pago</b><small>Tarjeta de crédito</small></div>
+          <div class="step"><span class="n mono">04</span><b>Listo</b><small>Orden y seguimiento</small></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="cartbar" id="cartbar" role="region" aria-label="Resumen del carrito">
+  <p class="info"><b id="cartItems">0</b> productos · total <b id="cartTotal">$0</b></p>
+  <button type="button" id="checkoutBtn">Continuar</button>
+</div>
+<p class="sr" role="status" aria-live="polite" id="live"></p>
+
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('molecule');
+  var ctx = cv.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var W = 0, H = 0, DPR = 1;
+  var yaw = 0.6, tilt = -0.32, yawT = 0.6, tiltT = -0.32;
+  var dragging = false, lx = 0, ly = 0, spinUntil = 0;
+
+  /* Node cloud: a central cluster with three orbiting rings, hand-placed. */
+  var NODES = (function(){
+    var list = [{ x: 0, y: 0, z: 0, r: 16, tone: 'core' }];
+    function ring(count, radius, phase, tiltY, tone){
+      for (var i = 0; i < count; i++){
+        var a = phase + (i / count) * Math.PI * 2;
+        list.push({
+          x: Math.cos(a) * radius,
+          y: Math.sin(a) * radius * Math.sin(tiltY),
+          z: Math.sin(a) * radius * Math.cos(tiltY),
+          r: 8 + (i % 3),
+          tone: tone,
+          ring: phase
+        });
+      }
+    }
+    ring(6, 1.0, 0.2, 0.55, 'sage');
+    ring(4, 1.55, 1.1, -0.35, 'clay');
+    ring(5, 2.05, 2.2, 0.9, 'green');
+    return list;
+  })();
+
+  var BONDS = (function(){
+    var b = [];
+    /* centre connected to the inner ring */
+    for (var i = 1; i <= 6; i++) b.push([0, i]);
+    for (var j = 7; j < NODES.length; j++) b.push([0, j]);
+    /* a few ring-to-ring links so the lattice reads as a structure */
+    b.push([7, 11], [8, 12], [9, 13], [10, 14], [11, 15]);
+    return b;
+  })();
+
+  var TONES = {
+    core: ['rgba(255,255,255,.98)', 'rgba(102,121,93,.95)', 'rgba(47,64,52,.98)'],
+    sage: ['rgba(255,255,255,.95)', 'rgba(102,121,93,.9)', 'rgba(47,64,52,.85)'],
+    clay: ['rgba(255,255,255,.95)', 'rgba(176,101,60,.9)', 'rgba(120,62,32,.9)'],
+    green:['rgba(240,245,238,.95)', 'rgba(47,64,52,.92)', 'rgba(24,34,27,.95)']
+  };
+
+  function resize(){
+    var r = cv.getBoundingClientRect();
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    draw();
+  }
+
+  function rot(p){
+    var cy = Math.cos(yaw), sy = Math.sin(yaw);
+    var ct = Math.cos(tilt), st = Math.sin(tilt);
+    var x = p.x * cy - p.z * sy;
+    var z = p.x * sy + p.z * cy;
+    var y = p.y;
+    return { x: x, y: y * ct - z * st, z: y * st + z * ct };
+  }
+
+  function draw(){
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+
+    var cx = W * 0.5, cy = H * 0.5;
+    var focal = Math.min(W, H) * 1.25;
+    var camZ = 8.4;
+
+    var proj = NODES.map(function(n){
+      var p = rot(n);
+      var dz = camZ - p.z;
+      var k = focal / dz;
+      var depthScale = camZ / dz;
+      return {
+        x: cx + p.x * k,
+        y: cy - p.y * k,
+        z: p.z,
+        depth: Math.max(0.08, Math.min(1, (p.z + 2.6) / 5.2)),
+        r: Math.max(1.6, n.r * depthScale),
+        tone: n.tone
+      };
+    });
+
+    /* bonds first, dimmer when far */
+    BONDS.forEach(function(b){
+      var a = proj[b[0]], c = proj[b[1]];
+      if (!a || !c) return;
+      var d = (a.depth + c.depth) / 2;
+      ctx.strokeStyle = 'rgba(47,64,52,' + (0.05 + d * 0.20).toFixed(3) + ')';
+      ctx.lineWidth = 0.5 + d * 1.3;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(c.x, c.y);
+      ctx.stroke();
+    });
+
+    /* nodes sorted far to near so closer beads overlap correctly */
+    proj.slice().sort(function(p, q){ return p.z - q.z; }).forEach(function(p){
+      var d = Math.max(.12, Math.min(1, p.depth));
+      var tones = TONES[p.tone] || TONES.sage;
+      var g = ctx.createRadialGradient(
+        p.x - p.r * 0.34, p.y - p.r * 0.38, p.r * 0.12,
+        p.x, p.y, p.r);
+      g.addColorStop(0, tones[0]);
+      g.addColorStop(0.52, tones[1]);
+      g.addColorStop(1, tones[2]);
+
+      ctx.globalAlpha = 0.34 + d * 0.66;
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(1.4, p.r), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.25 + d * 0.45).toFixed(3) + ')';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      ctx.globalAlpha = 1;
+    });
+  }
+
+  var raf = 0;
+  function loop(t){
+    if (t < spinUntil) yawT += 0.06;
+    else if (!dragging && !reduce.matches) yawT += 0.0034;
+    yaw += (yawT - yaw) * 0.08;
+    tilt += (tiltT - tilt) * 0.08;
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  cv.addEventListener('pointerdown', function(e){
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    yawT += (e.clientX - lx) * 0.010;
+    tiltT = Math.max(-1.1, Math.min(1.1, tiltT + (e.clientY - ly) * 0.006));
+    lx = e.clientX; ly = e.clientY;
+  });
+  function up(){ dragging = false; }
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+
+  cv.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft'){ yawT -= 0.25; e.preventDefault(); }
+    if (e.key === 'ArrowRight'){ yawT += 0.25; e.preventDefault(); }
+  });
+
+  document.getElementById('spinBtn').addEventListener('click', function(){
+    spinUntil = performance.now() + 2000;
+  });
+
+  /* ---------------- filters ---------------- */
+  var fb = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
+  fb.forEach(function(b){
+    b.addEventListener('click', function(){
+      fb.forEach(function(o){ o.setAttribute('aria-pressed', String(o === b)); });
+    });
+  });
+
+  /* ---------------- cart ---------------- */
+  var count = 0, total = 0;
+  var cartCount = document.getElementById('cartCount');
+  var cartItems = document.getElementById('cartItems');
+  var cartTotal = document.getElementById('cartTotal');
+  var cartbar = document.getElementById('cartbar');
+  var live = document.getElementById('live');
+  function money(n){ return '$' + n.toLocaleString('es-CO'); }
+
+  Array.prototype.slice.call(document.querySelectorAll('.add')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      count += 1;
+      total += parseInt(btn.getAttribute('data-price'), 10) || 0;
+      cartCount.textContent = String(count);
+      cartItems.textContent = String(count);
+      cartTotal.textContent = money(total);
+      cartbar.classList.add('on');
+      live.textContent = btn.getAttribute('data-name') + ' agregado. Total ' + money(total) + '.';
+    });
+  });
+
+  document.getElementById('checkoutBtn').addEventListener('click', function(){
+    live.textContent = 'Demo: el checkout completo se implementa sobre el mundo visual elegido.';
+  });
+
+  document.querySelector('[data-jump]').addEventListener('click', function(){
+    document.getElementById('seleccion').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
+  });
+
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv.parentElement);
+  else window.addEventListener('resize', resize);
+  resize();
+  raf = requestAnimationFrame(loop);
+  reduce.addEventListener && reduce.addEventListener('change', function(){
+    if (reduce.matches && raf){ cancelAnimationFrame(raf); raf = 0; draw(); }
+    else if (!raf) raf = requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>
