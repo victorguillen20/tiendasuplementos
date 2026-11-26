@@ -171,3 +171,13 @@ L15. Pedido del usuario (verbatim):
 - Se eliminó la figura de referencia duplicada en la ficha (mostraba la misma imagen dos veces) y se borró `reference-photo.tsx` + su módulo.
 - Rendimiento: `TubScene` se carga con `next/dynamic({ ssr: false })`, así la vista por defecto no descarga three.js. `/producto/[slug]` pasó de **406 kB a 115 kB** de First Load JS.
 - Verificación: por defecto no hay canvas y **0 recursos** de three/fiber/drei en la carga inicial; al pulsar `3D` monta el canvas WebGL y carga los chunks bajo demanda; hero con el packshot cargado en home y ficha; 0 errores de consola en ambas rutas.
+
+L16. Publicación (pedido verbatim):
+> este es el link del repositorio de github para que subas el proyecto https://github.com/victorguillen20/tiendasuplementos.git y luego proceder a publicarlo en cloudflare
+
+- Git: repo inicializado en la raíz y `.gitignore` ampliado (`.atl/`, `.playwright-mcp/`, `.open-next/`, `.wrangler/`, `cloudflare-env.d.ts`). Commits: `45a3c23` proyecto completo (67 archivos, 9.949 líneas), `abd0885` configuración de Cloudflare, `7590026` icono. Push a `main` verificado con `git ls-remote`.
+- Cloudflare con OpenNext (`@opennextjs/cloudflare` + `wrangler`): `open-next.config.ts`, `wrangler.jsonc` con `nodejs_compat` y `global_fetch_strictly_public`, binding de assets, y scripts `cf:build` / `cf:preview` / `cf:deploy` / `cf:types`.
+- Verificación previa al deploy: el bundle real se levantó en `workerd` con `wrangler dev` y respondió `/` (200, 26 KB), `/producto/creatina-monohidratada` (200) y `/api/payments/intent` (200). Que compile no era prueba suficiente.
+- Deploy en producción: `https://nucleo-store.vg-victorguillen20.workers.dev`, versión `cc95b416`, 46 assets, 5,2 MB, arranque de 11-23 ms.
+- Verificación en producción: home con packshot y 6 tarjetas, 7 de 7 imágenes cargadas, ficha de producto, `/creditos`, `/checkout` y la API de pagos respondiendo `configured: false`. **0 errores de consola** y `/icon.svg` sirviendo 200.
+- Nota operativa: el OAuth de wrangler caduca en 2 minutos y el `redirect_uri` está fijado en el puerto 8976, así que `--callback-port` rompe el flujo. Aprobaciones viejas en pestañas anteriores llegan con un `state` distinto y se rechazan.
